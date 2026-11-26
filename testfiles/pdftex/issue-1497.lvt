@@ -1,0 +1,40 @@
+\input{regression-test}
+\documentclass{article}
+\begin{filecontents*}{\jobname.bib}
+@book{a, author={Doe, J}, title={The big dog}, date={2000}}
+\end{filecontents*}
+\usepackage[backend=biber]{biblatex}
+\DeclareSourcemap{\maps[datatype=bibtex]{
+  \map{\step[fieldsource=title, match=\regexp{(?<=The\s)big}]}
+  \map{\step[fieldsource=title, matchi={"A&B"}]}
+  \map{\step[fieldsource=title, matches={a&b,c}]}
+  \map{\step[fieldsource=title, matchesi={x<y,z}]}
+  \map{\step[fieldsource=title, notmatch=\regexp{(?<name>x)}]}
+  \map{\step[fieldsource=title, notmatchi={"Q"}]}
+  \map{\step[fieldsource=title, match=\regexp{^(.*)$}, replace={<$1>&"'}]}
+  \map{\step[fieldsource=title, match=\regexp{\A(\d+)\s*-\s*(\d+)\Z}, replace=\regexp{$1--$2}]}
+  \map{\step[fieldsource=title, match=\regexp{NEVERMATCH}, replace={\L$1}]}
+  \map{\step[fieldsource=title, match=\regexp{NEVERMATCH}, replace=\regexp{\L$1}]}
+}}
+\addbibresource{\jobname.bib}
+
+% Read the previous run's BCF before the current run opens it for writing.
+\START
+\ExplSyntaxOn
+\ior_new:N \g__biblatex_test_bcf_ior
+\file_if_exist:nT {\jobname.bcf}
+  {
+    \ior_open:Nn \g__biblatex_test_bcf_ior {\jobname.bcf}
+    \ior_str_map_inline:Nn \g__biblatex_test_bcf_ior
+      {
+        \str_if_in:nnT {#1} {map_field_source="title"} {\TYPE{#1}}
+      }
+    \ior_close:N \g__biblatex_test_bcf_ior
+  }
+\ExplSyntaxOff
+\OMIT
+
+\begin{document}
+\nocite{a}
+\printbibliography
+\end{document}
