@@ -1,3 +1,5 @@
+# RELEASE NOTES FOR VERSION 3.23
+- Misc fixes
 # RELEASE NOTES FOR VERSION 3.22a
 - Switched `\mkrelatedstringtext` from `\textmainlang` to `\textouterlang`.
   The old behaviour can be restored with
