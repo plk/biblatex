@@ -31,6 +31,28 @@
    <namelist><msform><mslang>bibnamehash or
    <namelist><msform><mslang>fullhash and biber 4.0+ always generates specific
    name hashes in this format.
+
+# RELEASE NOTES FOR VERSION 3.23
+- Misc fixes
+# RELEASE NOTES FOR VERSION 3.22a
+- Switched `\mkrelatedstringtext` from `\textmainlang` to `\textouterlang`.
+  The old behaviour can be restored with
+  `\renewcommand{\mkrelatedstringtext}{\textmainlang}`
+
+# RELEASE NOTES FOR VERSION 3.22
+- Added `noanchors` option to suppress link anchors/targets to
+  a bibliography.
+
+# RELEASE NOTES FOR VERSION 3.21
+- Added `\mkseqrange` and `\mkseqrange*` to format pages in citations
+  using the bibstrings `sequens` and `sequentes` if applicable.
+- Added new option `citepagerange` to customize the format of page ranges.
+- Added `\mkautorange` and `\mkautorange*` which forward to `\mknormrange`,
+  `\mkcomprange` or `\mkseqrange` (or their starred counterpart, respectively)
+  depending on the `citepagerange` value.
+- Use `\mkautorange` in standard styles.
+- Fix `\DeclareHyphenationExceptions` with polyglossia and language variants.
+
 # RELEASE NOTES FOR VERSION 3.20
 - Added new option settings `minyearinit` and `minyearfull` for
   `uniquename`

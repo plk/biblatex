@@ -327,6 +327,11 @@
     {}}
 \endgroup
 
+
+\IfDocumentMetadataT{%
+  \AddToHook{fntext/begin}{\toggletrue{blx@footnote}}%
+}
+
 \AtEndPreamble{%
   \blx@packageincompatibility
   \blx@packageincompatibility@endpreambleonly
@@ -384,97 +389,99 @@
        {\appto\robustify@contents{\blx@contentssafe@citecommands}}
        {\blx@err@patch{\string\addtocontents}}}%
   % patch footnote
-  \toggletrue{blx@tempa}%
-  \def\do#1{%
-    \patchcmd#1%
-      {\color@begingroup}
-      {\color@begingroup\toggletrue{blx@footnote}}
-      {\togglefalse{blx@tempa}\listbreak}
-      {}}%
-  \docsvlist{%
-    \@footnotetext,%          latex
-    \H@@footnotetext,%        hyperref
-    \V@@footnotetext,%        fancyvrb
-    \scr@saved@footnotetext,% koma-script 3.x
-    \l@dold@footnotetext,%    ledmac
-    \l@doldold@footnotetext,% ledmac
-    \predefinedfootnotetext,% linguex
-    \@fntORI}%                frenchle
-  \iftoggle{blx@tempa}%       ams classes ...
-    {\def\do#1{%
-       \patchcmd#1
-         {\@makefntext}
-         {\toggletrue{blx@footnote}\@makefntext}
+  \IfDocumentMetadataF{%
+    \toggletrue{blx@tempa}%
+    \def\do#1{%
+      \patchcmd#1%
+        {\color@begingroup}
+        {\color@begingroup\toggletrue{blx@footnote}}
+        {\togglefalse{blx@tempa}\listbreak}
+        {}}%
+    \docsvlist{%
+      \@footnotetext,%          latex
+      \H@@footnotetext,%        hyperref
+      \V@@footnotetext,%        fancyvrb
+      \scr@saved@footnotetext,% koma-script 3.x
+      \l@dold@footnotetext,%    ledmac
+      \l@doldold@footnotetext,% ledmac
+      \predefinedfootnotetext,% linguex
+      \@fntORI}%                frenchle
+    \iftoggle{blx@tempa}%       ams classes ...
+      {\def\do#1{%
+         \patchcmd#1
+           {\@makefntext}
+           {\toggletrue{blx@footnote}\@makefntext}
+           {\togglefalse{blx@tempa}}
+           {}}%
+       \docsvlist{\@footnotetext,%    ams classes standard
+                  \H@@footnotetext}}% hyperref
+      {}%
+    \@ifpackageloaded{bidi}%    bidi
+      {\blx@patchbidifootnotes}
+      {}%
+    \@ifclassloaded{memoir}
+      {\def\do#1{%
+         \patchcmd#1%
+           {\color@begingroup}
+           {\color@begingroup\toggletrue{blx@footnote}}
+           {}
+           {}}%
+       \docsvlist{%
+         \m@mold@footnotetext,%
+         \@plainfootnotetext,%
+         \@twocolfootnotetext,%
+         \@threecolfootnotetext,%
+         \@parafootnotetext}%
+       \def\do#1{%
+         \patchcmd#1%
+           {\color@begingroup\@makefntext}
+           {\color@begingroup\toggletrue{blx@footnote}\@makefntext}
+           {}
+           {}}%
+       \docsvlist{%
+         \@footnotetext,% patch twice
+         \H@@footnotetext,% patch twice
+         \@plainfootnotetext}}
+      {}%
+    \@ifclassloaded{beamer}
+      {\expandafter\patchcmd\csname beamerx@\string\beamer@framefootnotetext\endcsname
+         {\color@begingroup}
+         {\color@begingroup\toggletrue{blx@footnote}}
          {\togglefalse{blx@tempa}}
-         {}}%
-     \docsvlist{\@footnotetext,%    ams classes standard
-                \H@@footnotetext}}% hyperref
-    {}%
-  \@ifpackageloaded{bidi}%    bidi
-    {\blx@patchbidifootnotes}
-    {}%
-  \@ifclassloaded{memoir}
-    {\def\do#1{%
-       \patchcmd#1%
+         {}%
+       \expandafter\patchcmd\csname beamerx@\string\@mpfootnotetext\endcsname
          {\color@begingroup}
          {\color@begingroup\toggletrue{blx@footnote}}
          {}
-         {}}%
-     \docsvlist{%
-       \m@mold@footnotetext,%
-       \@plainfootnotetext,%
-       \@twocolfootnotetext,%
-       \@threecolfootnotetext,%
-       \@parafootnotetext}%
-     \def\do#1{%
-       \patchcmd#1%
-         {\color@begingroup\@makefntext}
-         {\color@begingroup\toggletrue{blx@footnote}\@makefntext}
+         {}}
+      {}%
+    \iftoggle{blx@tempa}
+      {\blx@warning@noline{%
+         Patching footnotes failed.\MessageBreak
+         Footnote detection will not work}}
+      {}%
+    \def\do#1{%
+      \patchcmd#1%
+        {\color@begingroup}
+         {\color@begingroup\toggletrue{blx@footnote}}
+        {\listbreak}
+        {}}%
+    \docsvlist{%
+      \@mpfootnotetext,%        minipages
+      \H@@mpfootnotetext}%      hyperref minipages
+    \@ifpackageloaded{bigfoot}
+      {\apptocmd\@makefnstartbox
+         {\toggletrue{blx@footnote}}
          {}
-         {}}%
-     \docsvlist{%
-       \@footnotetext,% patch twice
-       \H@@footnotetext,% patch twice
-       \@plainfootnotetext}}
-    {}%
-  \@ifclassloaded{beamer}
-    {\expandafter\patchcmd\csname beamerx@\string\beamer@framefootnotetext\endcsname
-       {\color@begingroup}
-       {\color@begingroup\toggletrue{blx@footnote}}
-       {\togglefalse{blx@tempa}}
-       {}%
-     \expandafter\patchcmd\csname beamerx@\string\@mpfootnotetext\endcsname
-       {\color@begingroup}
-       {\color@begingroup\toggletrue{blx@footnote}}
-       {}
-       {}}
-    {}%
-  \iftoggle{blx@tempa}
-    {\blx@warning@noline{%
-       Patching footnotes failed.\MessageBreak
-       Footnote detection will not work}}
-    {}%
-  \def\do#1{%
-    \patchcmd#1%
-      {\color@begingroup}
-      {\color@begingroup\toggletrue{blx@footnote}}
-      {\listbreak}
-      {}}%
-  \docsvlist{%
-    \@mpfootnotetext,%        minipages
-    \H@@mpfootnotetext}%      hyperref minipages
+         {\blx@err@patch{'bigfoot' package}}}
+      {}%
+  }%
   \@ifpackageloaded{endnotes}
     {\patchcmd\theendnotes
        {\enoteformat}
        {\toggletrue{blx@footnote}\enoteformat}
        {}
        {\blx@err@patch{'endnotes' package}}}
-    {}%
-  \@ifpackageloaded{bigfoot}
-    {\apptocmd\@makefnstartbox
-       {\toggletrue{blx@footnote}}
-       {}
-       {\blx@err@patch{'bigfoot' package}}}
     {}%
   \@ifpackageloaded{showkeys}
     {\ifdef\SK@
@@ -592,6 +599,9 @@
     {\ifundef\xpg@ifdefined
        {}
        {\def\blx@ifhyphenationundef#1#2#3{\xpg@ifdefined{#1}{#3}{#2}}}%
+     \ifundef\pghyphenation
+       {}
+       {\def\blx@hyphexcept#1#2{\pghyphenation{#1}{#2}}}%
      % This is required for languages which are never explicitly selected
      % \xpg@bloaded is not defined in polyglossia < v1.45
      \ifundef\xpg@bloaded
@@ -1017,6 +1027,10 @@
 \newtoggle{blx@noroman}
 \newtoggle{blx@nohashothers}
 \newtoggle{blx@nosortothers}
+\newtoggle{blx@pagecomp}
+\newtoggle{blx@pagesq}
+\newtoggle{blx@allpagesq}
+\newtoggle{blx@twopagesq}
 \newtoggle{blx@singletitle}
 \newtoggle{blx@uniquebaretitle}
 \newtoggle{blx@uniqueprimaryauthor}
@@ -4268,6 +4282,118 @@
   \fi}
 
 % <*>[<postpro>]{<string>}
+\newrobustcmd*{\mkseqrange}{%
+  \begingroup
+  \@ifstar
+    {\blx@range@aux\blx@seqrange@ii}
+    {\blx@range@aux\blx@seqrange@i}}
+
+\def\blx@seqrange@i[#1][#2]#3{%
+  \let\blx@tempa\@empty
+  \protected\def\blx@range@out@value{\appto\blx@tempa}%
+  \def\blx@range@out@item@process{#2}%
+  \let\blx@range@out@delim\blx@range@out@value
+  \let\blx@range@split\blx@genrange@split
+  \let\blx@range@process\blx@seqrange@check
+  \blx@range@chunk{#3}%
+  \begingroup
+  \edef\blx@tempa{\endgroup
+    \unexpanded{#1}{\expandonce\blx@tempa}}%
+  \blx@tempa
+  \endgroup}
+
+\def\blx@seqrange@ii[#1][#2]#3{%
+  \protected\def\blx@range@out@value{#1}%
+  \def\blx@range@out@item@process{#2}%
+  \let\blx@range@out@delim\@firstofone
+  \let\blx@range@split\blx@genrange@split
+  \let\blx@range@process\blx@seqrange@check
+  \blx@range@chunk{#3}%
+  \endgroup}
+
+\def\blx@seqrange@check#1#2{%
+  \blx@imc@ifinteger{#1}
+    {\blx@imc@ifinteger{#2}
+       {\@firstoftwo}
+       {\@secondoftwo}}
+    {\@secondoftwo}
+    {\blx@seqrange@comp{#1}{#2}}
+    {\begingroup
+     \protected@edef\blx@tempc{\endgroup
+       \blx@range@out@value{%
+         \blx@range@out@item@process{\unexpanded{#1}}%
+         \noexpand\bibrangedash
+         \blx@range@out@item@process{\unexpanded{#2}}}}%
+     \blx@tempc}}
+
+\def\blx@seqrange@comp#1#2{%
+  \def\blx@tempb{#1}%
+  \def\blx@tempc{#2}%
+  \expandafter\blx@seqrange@comp@div
+}
+
+\def\blx@seqrange@end{%
+  \numdef\blx@tempb\blx@tempb
+  \numdef\blx@tempc\blx@tempc
+  \begingroup
+  \protected@edef\blx@tempb{\endgroup
+    \blx@range@out@value{%
+      \blx@range@out@item@process{\blx@tempb}%
+      \noexpand\bibrangedash
+      \blx@range@out@item@process{\blx@tempc}}}%
+  \blx@tempb}
+
+\def\blx@seqrange@psq{%
+  \numdef\blx@tempb\blx@tempb
+  \begingroup
+  \protected@edef\blx@tempb{\endgroup
+    \blx@range@out@value{%
+      \blx@range@out@item@process{\blx@tempb}%
+      \noexpand\psq}}%
+  \blx@tempb}
+
+\def\blx@seqrange@psqq{%
+  \numdef\blx@tempb\blx@tempb
+  \begingroup
+  \protected@edef\blx@tempb{\endgroup
+    \blx@range@out@value{%
+      \blx@range@out@item@process{\blx@tempb}%
+      \noexpand\psqq}}%
+  \blx@tempb}
+
+\def\blx@seqrange@comp@div{%
+  \blx@tempcnta\blx@tempb\relax
+  \blx@tempcntb\blx@tempc\relax
+  \advance\blx@tempcntb-\blx@tempcnta
+  \ifnum\blx@tempcntb=1
+    \expandafter\blx@seqrange@psq
+  \else
+     \iftoggle{blx@twopagesq}{%
+        \expandafter\blx@seqrange@end
+     }{%
+       \iftoggle{blx@allpagesq}{%
+          \expandafter\blx@seqrange@psqq
+       }{%
+         \ifnum\blx@tempcntb=2
+            \expandafter\blx@seqrange@psqq
+         \else
+            \expandafter\blx@seqrange@end
+         \fi
+       }%
+     }%
+  \fi}
+
+% <*>[<postpro>]{<string>}
+\newrobustcmd*{\mkautorange}{%
+  \iftoggle{blx@pagesq}%
+      {\mkseqrange}
+      {\iftoggle{blx@pagecomp}%
+         {\mkcomprange}
+         {\mknormrange}%
+      }%
+}
+
+% <*>[<postpro>]{<string>}
 \newrobustcmd*{\mkfirstpage}{%
   \begingroup
   \@ifstar
@@ -7486,15 +7612,19 @@
   \global\blx@etb@inittoggle{blx@lang@captions@#2}%
   \ifdefstring{\blx@langhook}{captions}
     {\csgappto{captions#1}{%
-       \toggletrue{blx@lang@captions@#2}%
-       \blx@resetpunct
-       \csuse{abx@extras@#2}%
-       \csuse{abx@strings@#2}}%
+       \toggletrue{blx@lang@captions@#2}}%
+     \csgappto{extras#1}{%
+       \iftoggle{blx@lang@captions@#2}
+         {\blx@resetpunct
+          \csuse{abx@extras@#2}%
+          \csuse{abx@strings@#2}}
+         {}}
      \csgappto{noextras#1}{%
        \iftoggle{blx@lang@captions@#2}
          {\blx@resetpunct
           \csuse{abx@noextras@#2}}
-         {}}}
+         {}}%
+       \togglefalse{blx@lang@captions@#2}}
     {\csgappto{extras#1}{%
        \blx@resetpunct
        \csuse{abx@extras@#2}%
@@ -7507,15 +7637,25 @@
   \global\blx@etb@inittoggle{blx@lang@captions@#2}%
   \ifdefstring{\blx@langhook}{captions}
     {\csgappto{captions@bbl@#1}{%
-       \toggletrue{blx@lang@captions@#2}%
-       \blx@resetpunct
-       \csuse{abx@extras@#2}%
-       \csuse{abx@strings@#2}}%
+       \toggletrue{blx@lang@captions@#2}}%
+     \csgappto{blockextras@bbl@#1}{%
+       \iftoggle{blx@lang@captions@#2}
+         {\blx@resetpunct
+          \csuse{abx@extras@#2}%
+          \csuse{abx@strings@#2}}
+         {}}%
+     \csgappto{inlineextras@bbl@#1}{%
+       \iftoggle{blx@lang@captions@#2}
+         {\blx@resetpunct
+          \csuse{abx@extras@#2}%
+          \csuse{abx@strings@#2}}
+         {}}%
      \csgappto{noextras@bbl@#1}{%
        \iftoggle{blx@lang@captions@#2}
          {\blx@resetpunct
           \csuse{abx@noextras@#2}}
-         {}}}
+         {}%
+       \togglefalse{blx@lang@captions@#2}}}
     {\csgappto{blockextras@bbl@#1}{%
        \blx@resetpunct
        \csuse{abx@extras@#2}%
@@ -7572,6 +7712,13 @@
     {\def\blx@beglang{%
        \blx@clearlang
        \begingroup
+       \def\blx@endlang{\endgroup}%
+       \iftoggle{blx@autolangbib}
+         {\let\blx@endlangbib\blx@endlang}
+         {}%
+       \iftoggle{blx@autolangcite}
+         {\let\blx@endlangcite\blx@endlang}
+         {}%
        % track outer language (i.e. language not selected by biblatex)
        \ifundef\blx@outer@language@set
          {\let\blx@outer@language\blx@languagename
@@ -7588,30 +7735,22 @@
               {\let\abx@field@@@langid\blx@forcelanguagename}
               {}%
             \let\blx@languagename\abx@field@@@langid% track global language
-            \blx@ifhyphenationundef{\abx@field@@@langid}
-              {\blx@warn@nohyph{\abx@field@@@langid}}
-              {\blx@hook@initlang
-               \def\blx@endlang{%
-                 \blx@hook@endlang
-                 \expandafter\end\expandafter{\blx@thelangenv}%
-                 \endgroup}%
-               \iftoggle{blx@autolangbib}
-                 {\let\blx@endlangbib\blx@endlang}
-                 {}%
-               \iftoggle{blx@autolangcite}
-                 {\let\blx@endlangcite\blx@endlang}
-                 {}%
-               \expandafter\expandafter\expandafter\begin
-                 \expandafter\expandafter\expandafter{%
-                   \expandafter\blx@thelangenv\expandafter}%
-                     \expandafter{\abx@field@@@langid}}}
-           {\def\blx@endlang{\endgroup}%
+            \blx@hook@initlang
+            \def\blx@endlang{%
+              \blx@hook@endlang
+              \expandafter\end\expandafter{\blx@thelangenv}%
+              \endgroup}%
             \iftoggle{blx@autolangbib}
               {\let\blx@endlangbib\blx@endlang}
               {}%
             \iftoggle{blx@autolangcite}
               {\let\blx@endlangcite\blx@endlang}
-              {}}}}
+              {}%
+            \expandafter\expandafter\expandafter\begin
+              \expandafter\expandafter\expandafter{%
+                \expandafter\blx@thelangenv\expandafter}%
+                  \expandafter{\abx@field@@@langid}}
+           {}}}
     {}%
   \def\blx@imc@mainlang{%
     \ifundef\blx@warn@mainlang
@@ -7655,6 +7794,13 @@
      {\def\blx@beglang{%
         \blx@clearlang
         \begingroup
+        \def\blx@endlang{\endgroup}%
+        \iftoggle{blx@autolangbib}
+          {\let\blx@endlangbib\blx@endlang}
+          {}%
+        \iftoggle{blx@autolangcite}
+          {\let\blx@endlangcite\blx@endlang}
+          {}%
         % track outer language (i.e. language not selected by biblatex)
         \ifundef\blx@outer@language@set
           {\let\blx@outer@language\blx@languagename
@@ -7662,7 +7808,7 @@
           {}%
         % Need to override all entries, regardless of if there is a
         % langid if language=<language> option is given
-        \ifboolexpr { test {\ifdef\abx@@@field@langid }
+        \ifboolexpr { test {\ifdef\abx@field@@@langid }
                       or
                       test {\ifdef\blx@forcelanguagename} }
           % override local langid if we forced it with
@@ -7671,41 +7817,33 @@
              {\let\abx@field@@@langid\blx@forcelanguagename}
              {}%
            \let\blx@languagename\abx@field@@@langid% track global language
-           \blx@ifhyphenationundef{\abx@field@@@langid}
-             {\blx@warn@nohyph{\abx@field@@@langid}}
-             {\blx@hook@initlang
-              \def\blx@endlang{%
-                \blx@hook@endlang
-                % Polyglossia language envs are \<lang>[]
-                \ifcsstring{blx@thelangenv}{langname}
-                  {\expandafter\end\expandafter{\abx@field@@@langid}}
-                  {\expandafter\end\expandafter{\blx@thelangenv}}%
-                \endgroup}%
-              \iftoggle{blx@autolangbib}
-                {\let\blx@endlangbib\blx@endlang}
-                {}%
-              \iftoggle{blx@autolangcite}
-                {\let\blx@endlangcite\blx@endlang}
-                {}%
-              \ifcsstring{blx@thelangenv}{langname}
-                {\ifdef\abx@field@langidopts
-                   {\expandafter\expandafter\expandafter\begin
-                      \expandafter\expandafter\expandafter{%
-                        \expandafter\abx@field@@@langid\expandafter}%
-                          \expandafter[\abx@field@langidopts]}
-                   {\expandafter\begin\expandafter{\abx@field@@@langid}}}
-                {\expandafter\expandafter\expandafter\begin
-                   \expandafter\expandafter\expandafter{%
-                     \expandafter\blx@thelangenv\expandafter}%
-                       \expandafter{\abx@field@@@langid}}%
-              \blx@beglang@spacefactors}}
-          {\def\blx@endlang{\endgroup}%
+           \blx@hook@initlang
+           \def\blx@endlang{%
+             \blx@hook@endlang
+             % Polyglossia language envs are \<lang>[]
+             \ifcsstring{blx@thelangenv}{langname}
+               {\expandafter\end\expandafter{\abx@field@@@langid}}
+               {\expandafter\end\expandafter{\blx@thelangenv}}%
+             \endgroup}%
            \iftoggle{blx@autolangbib}
              {\let\blx@endlangbib\blx@endlang}
              {}%
            \iftoggle{blx@autolangcite}
              {\let\blx@endlangcite\blx@endlang}
-             {}}}}
+              {}%
+           \ifcsstring{blx@thelangenv}{langname}
+             {\ifdef\abx@field@@@langidopts
+                {\expandafter\expandafter\expandafter\begin
+                   \expandafter\expandafter\expandafter{%
+                     \expandafter\abx@field@@@langid\expandafter}%
+                       \expandafter[\abx@field@@@langidopts]}
+                {\expandafter\begin\expandafter{\abx@field@@@langid}}}
+             {\expandafter\expandafter\expandafter\begin
+                \expandafter\expandafter\expandafter{%
+                  \expandafter\blx@thelangenv\expandafter}%
+                    \expandafter{\abx@field@@@langid}}%
+           \blx@beglang@spacefactors}
+          {}}}
        {}%
   \def\blx@imc@mainlang{%
     \ifundef\blx@warn@mainlang
@@ -7718,9 +7856,9 @@
          Using the old, problematic definition}%
        \global\let\blx@warn@mainlang\@empty}
       {}%
-    \select@language{\blx@main@language}}%
-  \def\blx@imc@textmainlang##1{{{\select@language{\blx@main@language}##1}}}%
-  \def\blx@imc@textouterlang##1{{{\select@language{\blx@outer@language}##1}}}%
+    \expandafter\selectlanguage\expandafter{\blx@main@language}}%
+  \def\blx@imc@textmainlang{\csuse{text\blx@main@language}}%
+  \def\blx@imc@textouterlang{\csuse{text\blx@outer@language}}%
   \expandafter\blx@langsetup@from@pkglist\expandafter{\blx@main@language}}
 
 \def\blx@mknoautolang{%
@@ -9075,7 +9213,7 @@
   \ifblank{#1}
     {\def\blx@tempa{default}}
     {\def\blx@tempa{#1}}%
-  \def\blx@tempb{#1}%
+  \def\blx@tempb{#2}%
   \ifcsundef{abx@field@@@\blx@tempb source}
     {}%
     {\letcs\blx@tempb{abx@field@@@\blx@tempb source}%
@@ -10430,11 +10568,6 @@
     {}%
   % Write out missing languages we still need to load
   \forlistloop{\blx@lbx@writeloaderequest}{\blx@lbx@loadlist}%
-  % Issue rerun warning if we need to load a language babel/polyglossia
-  % hasn't told us about and that we are not loading it already from previous
-  % runs.
-  \def\do#1{\xifinlist{#1}{\blx@lbx@auxloadlist}{}{\blx@rerun@latex\listbreak}}%
-  \dolistloop\blx@lbx@loadlist
   % Write md5 hash of .bbl to .aux if we need a Biber rerun.
   % This needs to happen here and not in \blx@check@rerun together with
   % the other rerun stuff, because \AfterEndDocument would be too
@@ -10705,6 +10838,7 @@
 \blx@kv@defkey{blx@bib1}{prenote}{}
 \blx@kv@defkey{blx@bib1}{postnote}{}
 \blx@kv@defkey{blx@bib1}{omitnumbers}[]{}
+
 % Here we are using the first pass to see if there is an explicit setting for resetnumbers
 % If there isn't we will use the default behaviour where if there is a labelprefix,
 % resetnumbers will default to "true"
@@ -11475,23 +11609,31 @@
   \def\abx@aux@page#1#2{\blx@addpagesum{#1}{#2}}%
   \def\abx@aux@fnpage#1#2{\blx@addpagesum{#1}{#2}}}
 
-% hyperref interface
-\appto\blx@mkhyperref{%
-  \let\blx@anchors\@empty
-  \ifundef\hyper@natanchorstart
-    {\protected\def\blx@anchor{%
-       \xifinlist{\the\c@refsection @\abx@field@@@entrykey}{\blx@anchors}
-         {}
-         {\listxadd\blx@anchors{\the\c@refsection @\abx@field@@@entrykey}%
-          \hypertarget{cite.\the\c@refsection @\abx@field@@@entrykey}{}}}}
-    {\protected\def\blx@anchor{%
-       \xifinlist{\the\c@refsection @\abx@field@@@entrykey}{\blx@anchors}
-         {}
-         {\listxadd\blx@anchors{\the\c@refsection @\abx@field@@@entrykey}%
-          \hyper@natanchorstart{\the\c@refsection @\abx@field@@@entrykey}%
-          \hyper@natanchorend}}}}
 
-\appto\blx@mknohyperref{\let\blx@anchor\relax}
+% hyperref interface
+% see https://github.com/plk/biblatex/issues/1366
+\let\blx@anchors\@empty
+
+\protected\def\blx@anchor@active{%
+  \xifinlist{\the\c@refsection @\abx@field@@@entrykey}{\blx@anchors}
+    {}
+    {\listxadd\blx@anchors{\the\c@refsection @\abx@field@@@entrykey}%
+     \hyper@natanchorstart{\the\c@refsection @\abx@field@@@entrykey}%
+     \hyper@natanchorend}}
+
+\let\blx@anchor\blx@anchor@active
+
+\blx@kv@defkey{blx@bib1}{noanchors}{}
+\blx@kv@defkey{blx@bib2}{noanchors}[true]{%
+  \ifstrequal{#1}{true}
+    {\let\blx@anchor\@empty}
+    {\let\blx@anchor\blx@anchor@active}}
+
+% fallback defs
+\providecommand\hyper@natlinkstart[1]{}%
+\providecommand\hyper@natlinkend{}%
+\providecommand\hyper@natanchorstart[1]{}%
+\providecommand\hyper@natanchorend{}%
 
 \blx@kv@defkey{blx@biblist2}{driver}{\blx@key@driver{#1}}
 \blx@kv@defkey{blx@biblist1}{driver}{}
@@ -11594,11 +11736,13 @@
 
 % {<entrykey>,...}
 \def\blx@biblist{%
-  \if@twocolumn
-    \@restonecoltrue\onecolumn
-  \else
-    \@restonecolfalse
-  \fi
+  \ifundef\if@restonecol
+    {}
+    {\if@twocolumn
+       \@restonecoltrue\onecolumn
+     \else
+       \@restonecolfalse
+     \fi}%
   \blx@bibheading\blx@theheading\blx@thetitle
   \blx@biblabel\blx@thelabel
   \blx@bibnote\blx@theprenote
@@ -11620,7 +11764,9 @@
   \endgroup
   \blx@bibnote\blx@thepostnote
   \expandafter\endgroup\if@endpe\@doendpe\fi
-  \if@restonecol\twocolumn\fi
+  \ifundef\if@restonecol
+    {}
+    {\if@restonecol\twocolumn\fi}%
   \par}
 
 % {<biblistname>}
@@ -13526,52 +13672,50 @@
     \expandafter\@secondoftwo
   \fi}
 
-%  hyperref interface
-\appto\blx@mkhyperref{%
-  \protected\def\blx@imc@bibhyperref{%
-    \@ifnextchar[%]
-      {\blx@bibhyperref}
-      {\blx@bibhyperref[\abx@field@@@entrykey]}}%
-  \ifundef\hyper@natanchorstart
-    {\long\def\blx@bibhyperref[#1]#2{%
-       \blx@sfsave\hyperlink{cite.\the\c@refsection @#1}{\blx@sfrest
-         #2%
-       \blx@sfsave}\blx@sfrest}%
-     \protected\long\def\blx@imc@bibhyperlink#1#2{%
-       \blx@sfsave\hyperlink{cite.\the\c@refsection:#1}{\blx@sfrest
-         #2%
-       \blx@sfsave}\blx@sfrest}%
-     \protected\long\def\blx@imc@bibhypertarget#1#2{%
-       \blx@sfsave\hypertarget{cite.\the\c@refsection:#1}{\blx@sfrest
-         #2%
-       \blx@sfsave}\blx@sfrest}}%
-    {\long\def\blx@bibhyperref[#1]#2{%
-       \blx@sfsave\hyper@natlinkstart{\the\c@refsection @#1}\blx@sfrest
-       #2%
-       \blx@sfsave\hyper@natlinkend\blx@sfrest}%
-     \protected\long\def\blx@imc@bibhyperlink#1#2{%
-       \blx@sfsave\hyper@natlinkstart{\the\c@refsection:#1}\blx@sfrest
-       #2%
-       \blx@sfsave\hyper@natlinkend\blx@sfrest}%
-     \protected\long\def\blx@imc@bibhypertarget#1#2{%
-       \blx@sfsave\hyper@natanchorstart{\the\c@refsection:#1}\blx@sfrest
-       #2%
-       \blx@sfsave\hyper@natanchorend\blx@sfrest}}
-  \let\blx@imc@ifhyperref\@firstoftwo
-  \def\blx@sf{\spacefactor}%
-  \def\blx@sfsave{%
-    \blx@leavevmode
-    \numgdef\blx@sf{\spacefactor}}%
-  \def\blx@sfrest{%
-    \ifhmode\spacefactor\blx@sf\relax\fi
-    \gdef\blx@sf{\spacefactor}}}
+% hyperref support (we use fallbacks if hyperref is not loaded,
+% see https://github.com/plk/biblatex/issues/1366)
+\protected\def\blx@imc@bibhyperref{%
+  \@ifnextchar[%]
+    {\blx@bibhyperref}
+    {\blx@bibhyperref[\abx@field@@@entrykey]}}%
 
+\long\def\blx@bibhyperref[#1]#2{%
+  \blx@sfsave\hyper@natlinkstart{\the\c@refsection @#1}\blx@sfrest
+  #2%
+  \blx@sfsave\hyper@natlinkend\blx@sfrest}%
+
+\protected\long\def\blx@imc@bibhyperlink#1#2{%
+  \blx@sfsave\hyper@natlinkstart{\the\c@refsection:#1}\blx@sfrest
+  #2%
+  \blx@sfsave\hyper@natlinkend\blx@sfrest}%
+
+\protected\long\def\blx@imc@bibhypertarget#1#2{%
+  \blx@sfsave\hyper@natanchorstart{\the\c@refsection:#1}\blx@sfrest
+  #2%
+  \blx@sfsave\hyper@natanchorend\blx@sfrest}%
+
+\def\blx@sf{\spacefactor}%
+\def\blx@sfsave{%
+  \blx@leavevmode
+  \numgdef\blx@sf{\spacefactor}}%
+\def\blx@sfrest{%
+  \ifhmode\spacefactor\blx@sf\relax\fi
+  \gdef\blx@sf{\spacefactor}}
+
+
+\appto\blx@mkhyperref{%
+  \let\blx@imc@ifhyperref\@firstoftwo
+}
+
+% fallback defs
 \appto\blx@mknohyperref{%
-  \protected\def\blx@imc@bibhyperref{\@ifnextchar[\blx@nohyperref\@firstofone}%
   \def\blx@nohyperref[#1]#2{#2}%
-  \let\blx@imc@bibhyperlink\@secondoftwo
-  \let\blx@imc@bibhypertarget\@secondoftwo
-  \let\blx@imc@ifhyperref\@secondoftwo}
+  \let\blx@imc@ifhyperref\@secondoftwo
+  \AddToHook{cmd/hyper@natlinkstart/before}[biblatex]{}%
+  \AddToHook{cmd/hyper@natlinkend/after}[biblatex]{}%
+  \DeclareHookRule{cmd/hyper@natlinkstart/before}{biblatex}{voids}{hyperref}%
+  \DeclareHookRule{cmd/hyper@natlinkend/after}{biblatex}{voids}{hyperref}%
+}
 
 \blx@regimcs{%
   \bibhyperref \bibhyperlink \bibhypertarget \ifhyperref}
@@ -15267,7 +15411,7 @@
 % nolabelwidthcount
 \newrobustcmd*{\DeclareNolabelwidthcount}[1]{%
   \begingroup
-  \let\nolabel\blx@nolabelwidthcount@setup
+  \let\nolabelwidthcount\blx@nolabelwidthcount@setup
   \let\blx@tempa\@empty
   #1%
   \global\let\blx@nolabelwidthcount\blx@tempa
@@ -15577,19 +15721,26 @@
     {\appto\blx@tempf{ map\string_origentrytype="1"}}
     {}}
 \blx@kv@defkey{blx@sourcemap@step}{match}{% characters
-  \appto\blx@tempf{ map\string_match="#1"}}
+  \blx@xmlsanitizeafter{\def\blx@temps}{#1}%
+  \eappto\blx@tempf{ map\string_match="\blx@temps"}}
 \blx@kv@defkey{blx@sourcemap@step}{matchi}{% characters
-  \appto\blx@tempf{ map\string_matchi="#1"}}
+  \blx@xmlsanitizeafter{\def\blx@temps}{#1}%
+  \appto\blx@tempf{ map\string_matchi="\blx@temps"}}
 \blx@kv@defkey{blx@sourcemap@step}{matches}{% characters
-  \appto\blx@tempf{ map\string_matches="#1"}}
+  \blx@xmlsanitizeafter{\def\blx@temps}{#1}%
+  \appto\blx@tempf{ map\string_matches="\blx@temps"}}
 \blx@kv@defkey{blx@sourcemap@step}{matchesi}{% characters
-  \appto\blx@tempf{ map\string_matchesi="#1"}}
+  \blx@xmlsanitizeafter{\def\blx@temps}{#1}%
+  \appto\blx@tempf{ map\string_matchesi="\blx@temps"}}
 \blx@kv@defkey{blx@sourcemap@step}{notmatch}{% characters
-  \appto\blx@tempf{ map\string_notmatch="#1"}}
+  \blx@xmlsanitizeafter{\def\blx@temps}{#1}%
+  \appto\blx@tempf{ map\string_notmatch="\blx@temps"}}
 \blx@kv@defkey{blx@sourcemap@step}{notmatchi}{% characters
-  \appto\blx@tempf{ map\string_notmatchi="#1"}}
+  \blx@xmlsanitizeafter{\def\blx@temps}{#1}%
+  \appto\blx@tempf{ map\string_notmatchi="\blx@temps"}}
 \blx@kv@defkey{blx@sourcemap@step}{replace}{% characters
-  \eappto\blx@tempf{ map\string_replace="#1"}}
+  \blx@xmlsanitizeafter{\def\blx@temps}{#1}%
+  \eappto\blx@tempf{ map\string_replace="\blx@temps"}}
 
 % [<specname>]{<spec>}
 \newrobustcmd*{\DeclareLabelalphaNameTemplate}[2][]{%
@@ -16268,7 +16419,7 @@
   \endgroup}
 \@onlypreamble\DeclareExtradateContext
 \blx@DeclareBackendOption{global,type}[xml]{extradatecontext}
-  
+
 \newrobustcmd*{\DeclareLabelname}[2][]{%
   \begingroup
   \let\blx@tempa\@empty
@@ -16450,6 +16601,27 @@
     \def\blx@minxrefs{#1}%
   \fi}
 \def\blx@minxrefs{2}
+
+\DeclareBibliographyOption[string]{citepagerange}{%
+  \togglefalse{blx@pagecomp}%
+  \togglefalse{blx@pagesq}%
+  \togglefalse{blx@allpagesq}%
+  \togglefalse{blx@twopagesq}%
+  \ifstrequal{#1}{allsqq}
+    {\toggletrue{blx@pagesq}\toggletrue{blx@allpagesq}}% allsqq
+    {\ifstrequal{#1}{3sqq}
+       {\toggletrue{blx@pagesq}}% 3sqq
+       {\ifstrequal{#1}{2sq}
+          {\toggletrue{blx@pagesq}\toggletrue{blx@twopagesq}}% 2sq
+          {\ifstrequal{#1}{compressed}% compressed
+             {\toggletrue{blx@pagecomp}}%
+             {\ifstrequal{#1}{normalized}{}{% normalized
+                 \blx@warning{Invalid citepagerange value `#1'\MessageBreak
+                              Falling back to default.}}}%
+          }%
+       }%
+    }%
+}
 
 \DeclareBibliographyOption[string]{texencoding}{%
   \ifstrequal{#1}{auto}
@@ -17410,7 +17582,7 @@
 
 \DeclareBiblatexOption{global}[boolean]{pluralothers}[true]{%
   \settoggle{blx@pluralothers}{#1}}
-  
+
 \blx@DeclareBackendOption{entry,namelist}[string]{uniquelist}
 
 \DeclareBiblatexOption{global,type}[boolean]{nohashothers}[true]{%

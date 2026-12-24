@@ -5,9 +5,16 @@
 \usepackage{hyperref}
 \usepackage{zref-xr}
 
-\setmonofont{Courier New}
 \setmainfont[Ligatures=TeX]{Linux Libertine O}
 \setsansfont[Ligatures=TeX]{Linux Biolinum O}
+\setmonofont{JuliaMono}[
+  Scale          = 0.8,
+  Extension      = .ttf,
+  UprightFont    = *-Regular,
+  BoldFont       = *-Bold,
+  ItalicFont     = *-RegularItalic,
+  BoldItalicFont = *-BoldItalic,
+]
 \newfontfamily\devanagarifont{Shobhika}[%
   Script=Devanagari,
   Renderer=Harfbuzz]
@@ -227,10 +234,10 @@ Michal Hoftich (Czech);
 Christian Mondrup, Jonas Nyrup (Danish);
 Johannes Wilm (Danish\slash Norwegian);
 Alexander van Loon, Pieter Belmans, Hendrik Maryns (Dutch);
-Kristian Kankainen, Benson Muite (Estonian);
+Kristian Kankainen, Benson Muite, Artjom Jemeljanov (Estonian);
 Hannu Väisänen, Janne Kujanpää (Finnish);
 Denis Bitouzé (French);
-Apostolos Syropoulos, Prokopis (Greek);
+Apostolos Syropoulos, Prokopis, Nikos Platis (Greek);
 Márton Marczell, Bence Ferdinandy (Hungarian);
 Baldur Kristinsson (Icelandic);
 Enrico Gregorio, Andrea Marchitelli (Italian);
@@ -238,7 +245,7 @@ Rihards Skuja (Latvian);
 Valdemaras Klumbys (Lithuanian);
 \textdevanagari{निरंजन} (Marathi);
 Håkon Malmedal, Hans Fredrik Nordhaug (Norwegian);
-Anastasia Kandulina, Yuriy Chernyshov (Polish);
+Anastasia Kandulina, Yuriy Chernyshov, Sebastian Wasiuta (Polish);
 José Carlos Santos (Portuguese);
 Patrick Danilevici (Romanian);
 Oleg Domanov (Russian);
@@ -427,6 +434,10 @@ compatibility matrix for the recent versions.
 \sffamily\bfseries\spotcolor Biber version
   & \sffamily\bfseries\spotcolor \biblatex\ version\\
 \midrule
+4.0 & 4.0\\
+2.23 & 3.23\\
+2.22 & 3.22\\
+2.21 & 3.21\\
 2.20 & 3.20\\
 2.19 & 3.19\\
 2.18 & 3.18\\
@@ -598,7 +609,7 @@ A patent or patent request. The number or record token is given in the \bibfield
 
 \typeitem{periodical}
 
-An complete issue of a periodical, such as a special issue of a journal. The title of the periodical is given in the \bibfield{title} field. If the issue has its own title in addition to the main title of the periodical, it goes in the \bibfield{issuetitle} field. The \bibfield{editor} is omissible in terms of \secref{bib:use:key}.
+A complete issue of a periodical, such as a special issue of a journal. The title of the periodical is given in the \bibfield{title} field. If the issue has its own title in addition to the main title of the periodical, it goes in the \bibfield{issuetitle} field. The \bibfield{editor} is omissible in terms of \secref{bib:use:key}.
 
 \reqitem{editor, title, year/date}
 \optitem{editora, editorb, editorc, subtitle, titleaddon, issuetitle, issuesubtitle,  issuetitleaddon, language, series, volume, number, issue, month, note, issn, addendum, pubstate, doi, eprint, eprintclass, eprinttype, url, urldate}
@@ -1070,7 +1081,7 @@ A designation to be used by the citation style as a substitute for the regular l
 
 \listitem{language}{key}
 
-The language(s) of the work. Languages may be specified literally or as localisation keys. If localisation keys are used, the prefix \texttt{lang} is omissible. See also \bibfield{origlanguage} and compare \bibfield{langid} in \secref{bib:fld:spc}.
+The language(s) of the work. Languages may be specified literally or as localisation keys (see \secref{aut:lng:key}, especially \secref{aut:lng:key:lng}). If localisation keys are used, the prefix \texttt{lang} is omissible: both \texttt{langenglish} and \texttt{english} can be used. If the \opt{clearlang} option is set, the content of this field may be cleared if it matches the \sty{babel}/\sty{polyglossia} language of the document (or the language specified explicitly with the \opt{language} option), see \secref{use:opt:pre:gen}. See also \bibfield{origlanguage} and compare \bibfield{langid} in \secref{bib:fld:spc}.
 
 \fielditem{library}{literal}
 
@@ -1216,7 +1227,7 @@ The translator(s) of the \bibfield{title} or \bibfield{booktitle}, depending on 
 
 \fielditem{type}{key}
 
-The type of a \bibfield{manual}, \bibfield{patent}, \bibfield{report}, or \bibfield{thesis}. This field may also be useful for the custom types listed in \secref{bib:typ:ctm}.
+The type of a \bibtype{manual}, \bibtype{patent}, \bibtype{report}, or \bibtype{thesis}. This field may also be useful for the custom types listed in \secref{bib:typ:ctm}.
 
 \fielditem{url}{uri}
 
@@ -1282,7 +1293,7 @@ The gender of the author or the gender of the editor, if there is no author. The
 \toprule
 \multicolumn{1}{@{}H}{Language} &
 \multicolumn{1}{@{}H}{Region/Dialect} &
-\multicolumn{1}{@{}H}{Identifiers} \\
+\multicolumn{1}{@{}H}{Identifiers (\sty{babel}-based)} \\
 \cmidrule(r){1-1}\cmidrule(r){2-2}\cmidrule{3-3}
 Basque       & France, Spain  & \opt{basque} \\
 Bulgarian    & Bulgaria       & \opt{bulgarian} \\
@@ -1333,7 +1344,7 @@ Ukrainian    & Ukraine        & \opt{ukrainian} \\
 
 \fielditem{langid}{identifier}
 
-The language id of the bibliography entry. The alias \bibfield{hyphenation} is provided for backwards compatibility. The identifier must be a language name known to the \sty{babel}/\sty{polyglossia} packages. This information may be used to switch hyphenation patterns and localise strings in the bibliography. Note that the language names are case sensitive. The languages currently supported by this package are given in \tabref{bib:fld:tab1}. Note that \sty{babel} treats the identifier \opt{english} as an alias for \opt{british} or \opt{american}, depending on the \sty{babel} version. The \biblatex package always treats it as an alias for \opt{american}. It is preferable to use the language identifiers \opt{american} and \opt{british} (\sty{babel}) or a language specific option to specify a language variant (\sty{polyglossia}, using the \bibfield{langidopts} field) to avoid any possible confusion. Compare \bibfield{language} in \secref{bib:fld:dat}.
+The language id of the bibliography entry. The alias \bibfield{hyphenation} is provided for backwards compatibility. The identifier must be a language name known to the \sty{babel}/\sty{polyglossia} packages. This information may be used to switch hyphenation patterns and localise strings in the bibliography. Note that the language names are case sensitive. The languages currently supported by this package are given in \tabref{bib:fld:tab1} (the identifier given there is the \sty{babel}-based id used internally by \sty{biblatex}, \sty{polyglossia} names may differ and may require use of the \bibfield{langidopts} field). Note that \sty{babel} treats the identifier \opt{english} as an alias for \opt{british} or \opt{american}, depending on the \sty{babel} version. The \biblatex package always treats it as an alias for \opt{american}. It is preferable to use the language identifiers \opt{american} and \opt{british} (\sty{babel}) or a language specific option to specify a language variant (\sty{polyglossia}, using the \bibfield{langidopts} field) to avoid any possible confusion. Compare \bibfield{language} in \secref{bib:fld:dat}.
 
 \fielditem{langidopts}{literal}
 
@@ -1347,9 +1358,9 @@ langidopts     = {variant=british},
 would wrap the bibliography entry in:
 
 \begin{ltxexample}
-\english[variant=british]
+\begin{english}[variant=british]
 ...
-\endenglish
+\end{english}
 \end{ltxexample}
 %
 
@@ -2103,6 +2114,10 @@ Loads the bibliography style \prm{file}\path{.bbx}. See \secref{use:xbx:bbx} for
 
 Loads the citation style \prm{file}\path{.cbx}. See \secref{use:xbx:cbx} for an overview of the standard citation styles.
 
+\valitem{datamodel}{file}
+
+Loads the data model \prm{file}\path{.dbx}. Note that \path{.dbx} files corresponding to the \opt{style} or \opt{bibstyle}/\opt{citestyle} are loaded automatically if available unless this option specifies another file. See \secref{aut:ctm:dm} for more details.
+
 \boolitem[false]{natbib}
 
 Loads compatibility module which provides aliases for the citation commands of the \sty{natbib} package. See \secref{use:cit:nat} for details.
@@ -2248,7 +2263,7 @@ This option controls multilingual support. By default \biblatex automatically pi
 
 \boolitem[true]{clearlang}
 
-If this option is enabled, \biblatex will automatically clear the \bibfield{language} field of all entries whose language matches the \sty{babel}/\sty{polyglossia} language of the document (or the language specified explicitly with the \opt{language} option) in order to omit redundant language specifications. The language mappings required by this feature are provided by the \cmd{DeclareRedundantLanguages} command from \secref{aut:lng:cmd}.
+If this option is enabled, \biblatex will automatically clear the \bibfield{language} field of all entries whose \bibfield{language} field matches the \sty{babel}/\sty{polyglossia} language of the document (or the language specified explicitly with the \opt{language} option) in order to omit redundant language specifications. The matching ignores the optional \texttt{lang} prefix, but is case sensitive. The language mappings required by this feature are provided by the \cmd{DeclareRedundantLanguages} command from \secref{aut:lng:cmd}.
 This option is also settable on a per-type and per-entry basis.
 
 \optitem[none]{autolang}{\opt{none}, \opt{hyphen}, \opt{other}, \opt{other*}, \opt{langname}}
@@ -2388,6 +2403,22 @@ This option controls indexing in citations and in the bibliography. More precise
 
 This feature requires support by the selected citation style. All standard styles which come with this package support indexing of both citations and entries in the bibliography. Note that you still need to enable indexing globally with \cmd{makeindex} to get an index.
 
+\optitem[normalized]{citepagerange}{\opt{normalized}, \opt{2sq}, \opt{3sqq}, \opt{allsqq}, \opt{compressed}}
+
+This option controls how page ranges are formatted in the postnote field of citations. The following formats are available:
+
+\begin{valuelist}
+\item[normalized] The cited pages are output with normalized ranges and full starting and ending pages in all cases, \eg the list <1-2, 11-13, 21-24> is output as <1--2, 11--13, 21--24>.
+\item[2sq] A range of exactly two consecutive pages is printed using the starting page and the localisation string \texttt{sequens}, \eg the above list is compressed to <1\,sq., 11--13, 21--24>.
+\item[3sqq] Similar in concept to \opt{2sq} but, additionally, a range of exactly three consecutive pages is printed using the starting page and the localisation string \texttt{sequentes}, \eg the above list is compressed to <1\,sq., 11\,sqq., 21--24>.
+\item[allsqq] Similar in concept to \opt{3sqq} with the difference that \texttt{sequentes} is defined as <any range of more than two consecutive pages>. Hence, the above list is compressed to <1\,sq., 11\,sqq., 21\,sqq.>.
+\item[compressed] The page ranges are compressed with \cmd{mkcomprange} (see \secref{aut:aux:msc}), so the above list comes out as <1--2, 11--3, 21--4>.
+\end{valuelist}
+
+The spacing inserted between the page number and the respective localisation string may be modified by redefining the macro \cmd{sqspace}.
+
+Note that this feature is only supported by citation styles that use \cmd{mkautorange} or \cmd{mkautorange*} for formatting page ranges in the postscript field (see \secref{aut:aux:msc}). When using \cmd{mkseqrange} or \cmd{mkseqrange*}, \opt{2sq}, \opt{3ssq}, and \opt{allsqq} are considered, any other value equals \opt{3ssq}.
+
 \boolitem[false]{loadfiles}
 
 This option controls whether external files requested by way of the \cmd{printfile} command are loaded. See also \secref{use:use:prf} and \cmd{printfile} in \secref{aut:bib:dat}. Note that this feature is disabled by default for performance reasons.
@@ -2463,7 +2494,7 @@ January 21--30, 2010\par
 %
 Note that \opt{iso} format will enforce \kvopt{dateera}{astronomical}, \kvopt{datezeros}{true}, \kvopt{timezeros}{true}, \kvopt{seconds}{true}, \kvopt{$<$datetype$>$time}{24h} and \kvopt{julian}{false}. \opt{ymd} is an EDTF-like format but which can change the various options which the strict \opt{iso} option does not allow for.
 
-As seen in the above examples, the actual date format is language specific. Note that the month name in all long formats is responsive to the \opt{abbreviate} package option. The leading zeros for months and days in all short formats may be controlled separately with the \opt{datezeros} package option. The leading zeros for hours, minutes and seconds in all short formats may be controlled separately with the \opt{timezeros} package option. If outputting times, the printing of seconds and timezones is controlled by the \opt{seconds} and \opt{timezones} options respectively.
+As seen in the above examples, the actual date format is language specific. Note that the month name in all long formats is responsive to the \opt{dateabbrev} package option. The leading zeros for months and days in all short formats may be controlled separately with the \opt{datezeros} package option. The leading zeros for hours, minutes and seconds in all short formats may be controlled separately with the \opt{timezeros} package option. If outputting times, the printing of seconds and timezones is controlled by the \opt{seconds} and \opt{timezones} options respectively.
 
 The options \opt{julian} and \opt{gregorianstart}  may be used to control when to output Julian Calendar dates.
 
@@ -3451,7 +3482,7 @@ A special \prm{id} parameter may also be used for any name and this will be used
 \subsection{Related Entries}
 \label{use:rel}
 
-Almost all bibliography styles require authors to specify certain types of relationship between entries such as «Reprint of», «Reprinted in» etc. It is impossible to provide data fields to cover all of these relationships and so \biblatex provides a general mechanism for this using the entry fields \bibfield{related}, \bibfield{relatedtype} and \bibfield{relatedstring}. A related entry does not need to be cited and does not appear in the bibliography itself (unless of course it is also cited itself independently) as a clone is taken of the related entry to be used as a data source. The \bibfield{relatedtype} field should specify a localisation string which will be printed before the information from the related entries is printed, for example «Orig. Pub. as». The \bibfield{relatedstring} field can be used to override the string determined via \bibfield{relatedtype}. Some examples:
+Almost all bibliography styles require authors to specify certain types of relationship between entries such as «Reprint of», «Reprinted in» etc. It is impossible to provide data fields to cover all of these relationships and so \biblatex provides a general mechanism for this using the entry fields \bibfield{related}, \bibfield{relatedtype} and \bibfield{relatedstring}. A related entry does not need to be cited and does not appear in the bibliography itself (unless of course it is also cited itself independently) as a clone is taken of the related entry to be used as a data source. The \bibfield{relatedtype} field specifies the type of relation between the current and the related entry. It can select a type-specific bibliography macro to print the related entries and will often also be a localisation string which will be printed before the information from the related entries is printed, for example «Orig. Pub. as». The \bibfield{relatedstring} field can be used to override the string determined via \bibfield{relatedtype}. Some examples:
 
 \begin{lstlisting}[style=bibtex]{}
 @Book{key1,
@@ -3536,7 +3567,7 @@ Using special fields such as \bibfield{sortkey}, \bibfield{sortname}, or \bibfie
 
 \subsection{Data Annotations}
 \label{use:annote}
-Ideally, there should be no formatting information in a bibliography data file, however, sometimes such questionable practice seems to the only way in which the desired results can be achieved. Data annotations are a way of addressing this by allowing users to attach semantic information (rather than typographical markup) to information in a bibliography data source so that the information can be used at markup time by a style. For example, if you wanted to highlight certain names in a work depending on whether they were a student author (indicated by a superscript asterisk in the references) or a corresponding author (indicated by bold face), then you might be tempted to try:
+Ideally, there should be no formatting information in a bibliography data file, however, sometimes such questionable practice seems to be the only way in which the desired results can be achieved. Data annotations are a way of addressing this by allowing users to attach semantic information (rather than typographical markup) to information in a bibliography data source so that the information can be used at markup time by a style. For example, if you wanted to highlight certain names in a work depending on whether they were a student author (indicated by a superscript asterisk in the references) or a corresponding author (indicated by bold face), then you might be tempted to try:
 
 \begin{lstlisting}[style=bibtex]{}
 @MISC{Article1,
@@ -3824,13 +3855,13 @@ This command prints the bibliography. It takes one optional argument, which is a
 
 \begin{optionlist*}
 
-\valitem[bibliography/shorthands]{env}{name}
+\valitem[bibliography/\prm{biblistname}]{env}{name}
 
-The <high-level> layout of the bibliography and the list of shorthands is controlled by environments defined with \cmd{defbibenvironment}. This option selects an environment. The \prm{name} corresponds to the identifier used when defining the environment with \cmd{defbibenvironment}. By default, the \cmd{printbibliography} command uses the identifier \texttt{bibliography}; \cmd{printbiblist} uses \texttt{shorthands}. See also \secref{use:bib:biblist,use:bib:hdg}.
+The <high-level> layout of the bibliography and biblists is controlled by environments defined with \cmd{defbibenvironment}. This option selects an environment. The \prm{name} corresponds to the identifier used when defining the environment with \cmd{defbibenvironment}. By default, the \cmd{printbibliography} command uses the identifier \texttt{bibliography}; \cmd{printbiblist} uses the environment \prm{biblistname} given as its mandatory argument, the convenience alias \cmd{printshorthands} therefore uses \texttt{shorthand}. See also \secref{use:bib:biblist,use:bib:hdg}.
 
-\valitem[bibliography/shorthands]{heading}{name}
+\valitem[bibliography/biblist]{heading}{name}
 
-The bibliography and the list of shorthands typically have a chapter or section heading. This option selects the heading \prm{name}, as defined with \cmd{defbibheading}. By default, the \cmd{printbibliography} command uses the heading \texttt{bibliography}; \cmd{printbiblist} uses \texttt{shorthands}. See also \secref{use:bib:biblist,use:bib:hdg}.
+The bibliography and the list of shorthands typically have a chapter or section heading. This option selects the heading \prm{name}, as defined with \cmd{defbibheading}. By default, the \cmd{printbibliography} command uses the heading \texttt{bibliography}; \cmd{printbiblist} uses \texttt{biblist}. See also \secref{use:bib:biblist,use:bib:hdg}.
 
 \valitem{title}{text}
 
@@ -3927,6 +3958,10 @@ This option applies to numerical citation\slash bibliography styles only and req
 \boolitem[false]{locallabelwidth}
 
 Calculate \cmd{labelnumberwidth}, \cmd{labelalphawidth} and similar lengths locally for the present bibliography and not globally for all entries. See also \opt{labelnumberwidth} in \secref{use:opt:pre:gen}.
+
+\boolitem[false]{noanchors}
+
+\biblatex automatically sets up a link target the first time an entry is printed in a bibliography in the current \env{refsection}. If \opt{noanchors} is set to \texttt{true} no link anchors/targets are created for this bibliography.
 
 \end{optionlist*}
 
@@ -4251,7 +4286,7 @@ Here is an example of a filter expression:
 }
 \end{ltxexample}
 %
-This filter will match all entries whose entry type is either \bibtype{book} or \bibtype{inbook} and whose \bibfield{keywords} field includes the keyword <\texttt{abc}> but not <\texttt{x y z}>. As seen in the above example, all elements are separated by whitespace (spaces, tabs, or line endings). There is no spacing around the equal sign. The logical operators are evaluated with the \cmd{ifboolexpr} command from the \sty{etoolbox} package. See the \sty{etoolbox} manual for details about the syntax. The syntax of the \cmd{ifthenelse} command from the \sty{ifthen} package, which has been employed in older versions of \biblatex, is still supported. This is the same test using \sty{ifthen}-like syntax:
+This filter will match all entries whose entry type is either \bibtype{book} or \bibtype{inbook} and whose \bibfield{keywords} field includes the keyword <\texttt{abc}> but not <\texttt{x y z}>. As seen in the above example, all elements---including \texttt{(} and \texttt{)}---are separated by whitespace (spaces, tabs, or line endings) on either side. There is no spacing around the equal sign. The logical operators are evaluated with the \cmd{ifboolexpr} command from the \sty{etoolbox} package. See the \sty{etoolbox} manual for details about the syntax. The syntax of the \cmd{ifthenelse} command from the \sty{ifthen} package, which has been employed in older versions of \biblatex, is still supported. This is the same test using \sty{ifthen}-like syntax:
 
 \begin{ltxexample}[style=ifthen,morekeywords={\\type,\\keyword}]
 \defbibfilter{example}{%
@@ -4932,9 +4967,13 @@ Similar to \cmd{pno} but suppresses all prefixes. See \secref{use:cav:pag} for f
 
 In the \prm{postnote} argument to a citation command, this command indicates a range of two pages where only the starting page is given. See \secref{use:cav:pag} for further details and usage instructions. The suffix printed is the localisation string \texttt{sequens}, see \secref{aut:lng:key}. The spacing inserted between the suffix and the page number may be modified by redefining the macro \cmd{sqspace}. The default is an unbreakable interword space. Note that this command is only available locally in citations and the bibliography.
 
+Note also that you might want to use the option \opt{citepagerange} (see \secref{use:opt:pre:gen}) to automatize the use of this command rather than entering it manually.
+
 \csitem{psqq}
 
-Similar to \cmd{psq} but indicates an open-ended page range. See \secref{use:cav:pag} for further details and usage instructions. The suffix printed is the localisation string \texttt{sequentes}, see \secref{aut:lng:key}. This command is only available locally in citations and the bibliography.
+Similar to \cmd{psq} but, depending on the convention, indicates either a range of three pages or an open-ended page range greater than two pages. See \secref{use:cav:pag} for further details and usage instructions. The suffix printed is the localisation string \texttt{sequentes}, see \secref{aut:lng:key}. This command is only available locally in citations and the bibliography.
+
+Note also that you might want to use the option \opt{citepagerange} (see \secref{use:opt:pre:gen}) to automatize the use of this command rather than entering it manually.
 
 \cmditem{pnfmt}{text}
 
@@ -5578,7 +5617,7 @@ Similar to \cmd{mkbibdatelong} but using the language specific short date format
 
 \csitem{mkbibtimezone}
 
-Modifies a timezone string passed in as the only argument. By default this changes <Z> to the value of \cmd{bibtimezone}.
+Modifies a timezone string passed in as the only argument. By default this changes <Z> to the value of \cmd{bibutctimezone}.
 
 \csitem{bibdateuncertain}
 
@@ -6416,7 +6455,14 @@ Expands to \prm{true} or \prm{false}, depending on \sty{memoir}'s \cmd{bibintoc}
 \subsubsection{Page Numbers in Citations}
 \label{use:cav:pag}
 
-If the \prm{postnote} argument to a citation command is a page number or page range, \biblatex will automatically prefix it with <p.> or <pp.> by default. This works reliably in typical cases, but sometimes manual intervention may be required. In this case, it is important to understand how this argument is handled in detail. First, \biblatex checks if the postnote is an Arabic or Roman numeral (case insensitive). If this test succeeds, the postnote is considered as a single page or other number which will be prefixed with <p.> or some other string which depends on the \sty{pagination} field (see \secref{bib:use:pag}). If it fails, a second test is performed to find out if the postnote is a range or a list of Arabic or Roman numerals. If this test succeeds, the postnote will be prefixed with <pp.> or some other string in the plural form. If it fails as well, the postnote is printed as is. Note that both tests expand the \prm{postnote}. All commands used in this argument must therefore be robust or prefixed with \cmd{protect}. Here are a few examples of \prm{postnote} arguments which will be correctly recognized as a single number, a range of numbers, or a list of numbers, respectively:
+The default field format for the \prm{postnote} argument in the standard styles is
+
+\begin{ltxexample}
+\DeclareFieldFormat{postnote}{\mkpageprefix[pagination][\mkautorange]{#1}}
+\end{ltxexample}
+%
+
+This means that if the \prm{postnote} argument to a citation command is a page number or page range, \biblatex will automatically prefix it with <p.> or <pp.> by default. Furthermore, the argument is processed by \cmd{mkautorange}, which depending on the \opt{citepagerange} option behaves like \cmd{mkseqrange}, \cmd{mkcomprange} or \cmd{mknormrange}. This works reliably and gives expected output in typical cases, but sometimes manual intervention may be required. In this case, it is important to understand how this argument is handled in detail. For the pagination prefix, \biblatex first checks if the postnote is an Arabic or Roman numeral (case insensitive). If this test succeeds, the postnote is considered as a single page or other number which will be prefixed with <p.> or some other string which depends on the \sty{pagination} field (see \secref{bib:use:pag}). If it fails, a second test is performed to find out if the postnote is a range or a list of Arabic or Roman numerals. If this test succeeds, the postnote will be prefixed with <pp.> or some other string in the plural form. If it fails as well, the postnote is printed as is. Note that both tests expand the \prm{postnote}. All commands used in this argument must therefore be robust or prefixed with \cmd{protect}. Here are a few examples of \prm{postnote} arguments which will be correctly recognized as a single number, a range of numbers, or a list of numbers, respectively:
 
 \begin{ltxexample}
 \cite[25]{key}
@@ -6484,6 +6530,19 @@ It is possible to suppress the prefix on a per"=entry basis by setting the \bibf
 \end{ltxexample}
 %
 The \prm{postnote} argument is handled as a field and the formatting of this field is controlled by a field formatting directive which may be freely redefined. The above definition will simply print the postnote as is. See \secref{aut:cbx:fld, aut:bib:fmt} in the author guide for further details.
+
+The page range processing done by \cmd{mkautorange} (amongst other things depending on \opt{citepagerange} settings) normalises certain punctuation used in page ranges and multiple page ranges for a more uniform output. In particular both commas and semicolons are replaced by \cmd{bibrangessep} and hyphens and dashes are nomalised to \cmd{bibrangedash}. In case it is undesirable that parts of the postnote are replaced by \cmd{mkautorange}, hide the characters in a pair of curly braces.
+
+\begin{ltxexample}
+\cite[4, 7-10; some additional text]{key}
+\cite[4, 7-10{;} some additional text]{key}
+\end{ltxexample}
+%
+If only this normlisation behaviour is undesired, but automatic pagination prefixing is still desired, the following field format definition will help
+
+\begin{ltxexample}
+\DeclareFieldFormat{postnote}{\mkpageprefix[pagination]{#1}}
+\end{ltxexample}
 
 \subsubsection{Name Parts and Name Spacing}
 \label{use:cav:nam}
@@ -10392,7 +10451,7 @@ The \bibfield{label*} fields may be customized globally or on a per-type basis. 
 
 \cmditem{DeclareExtradate}{specification}
 
-Defines which date information used to construct the \bibfield{extradate} field. With the default setting for \cmd{DeclareExtradateContext}, this field (see \secref{aut:bbx:fld:lab}) is printed to disambiguate works by the same \bibfield{labelname} (usually the author) or \bibfield{labeltitle} (usually the main title) which occur in the same date scope. By default, the date scope is the year and so two works by the same author/title within the same year will have different \bibfield{extradate} values which are used to disambiguate the works in the bibliography in the usual manner seen in many authoryear type styles. The \prm{specification} is one or more \cmd{scope} specifications which can contain one or more \cmd{field} specifications. Within a \cmd{scope}, the existence of each \cmd{field} will be checked and if found, the first \cmd{field} is used and the rest are ignored. This allows a fallback in case certain fields are not available in all entries. All \cmd{scope}s are used to track information and \cmd{scope}s should be specified in decreasing order of generality (e.g. year then month then day etc) The default definition is:
+Defines which date information is used to construct the \bibfield{extradate} field. With the default setting for \cmd{DeclareExtradateContext}, this field (see \secref{aut:bbx:fld:lab}) is printed to disambiguate works by the same \bibfield{labelname} (usually the author) or \bibfield{labeltitle} (usually the main title) which occur in the same date scope. By default, the date scope is the year and so two works by the same author/title within the same year will have different \bibfield{extradate} values which are used to disambiguate the works in the bibliography in the usual manner seen in many authoryear type styles. The \prm{specification} is one or more \cmd{scope} specifications which can contain one or more \cmd{field} specifications. Within a \cmd{scope}, the existence of each \cmd{field} will be checked and if found, the first \cmd{field} is used and the rest are ignored. This allows a fallback in case certain fields are not available in all entries. All \cmd{scope}s are used to track information and \cmd{scope}s should be specified in decreasing order of generality (e.g. year then month then day etc) The default definition is:
 
 \begin{ltxexample}
 \DeclareExtradate{%
@@ -11475,7 +11534,7 @@ A wrapper for \sty{hyperref}'s \cmd{hyperlink} command. The \prm{name} is the na
 
 \cmditem{bibhyperref}[entrykey]{text}
 
-Transforms \prm{text} into an internal link pointing to \prm{entrykey} in the bibliography. If \prm{entrykey} is omitted, this command uses the key of the entry currently being processed. This command is employed to transform citations into clickable links pointing to the corresponding entry in the bibliography. The link target is marked automatically by \biblatex. If there are multiple bibliographies in a document, the target will be the first occurence of \prm{entrykey} in one of the bibliographies. If there are \env{refsection} environments, the links are local to the environment. See also the formatting directive \texttt{bibhyperref} in \secref{aut:fmt:ich}.
+Transforms \prm{text} into an internal link pointing to \prm{entrykey} in the bibliography. If \prm{entrykey} is omitted, this command uses the key of the entry currently being processed. This command is employed to transform citations into clickable links pointing to the corresponding entry in the bibliography. The link target is marked automatically by \biblatex. If there are multiple bibliographies in a document, the target will be the first occurence of \prm{entrykey} in one of the bibliographies. If there are \env{refsection} environments, the links are local to the environment. Creation of link targets can be suppressed locally with the \opt{noanchors} options (see \secref{use:bib:bib}). See also the formatting directive \texttt{bibhyperref} in \secref{aut:fmt:ich}.
 
 \cmditem{ifhyperref}{true}{false}
 
@@ -11583,7 +11642,7 @@ Custom styles may follow a different approach, but style authors are encouraged 
 This command is intended for use in field formatting directives which format the page numbers in the \prm{postnote} argument of citation commands and the \bibfield{pages} field of bibliography entries. It will parse its \prm{text} argument and prefix it with <p.> or <pp.> by default. The optional \prm{pagination} argument holds the name of a field indicating the pagination type. This may be either \bibfield{pagination} or \bibfield{bookpagination}, with \bibfield{pagination} being the default. The spacing between the prefix and the \prm{text} may be modified by redefining \cmd{ppspace}. The default is an unbreakable interword space. See \secref{bib:use:pag, use:cav:pag} for further details. See also \cmd{DeclareNumChars}, \cmd{DeclareRangeChars}, \cmd{DeclareRangeCommands}, and \cmd{NumCheckSetup}. The optional \prm{postpro} argument specifies a macro to be used for post-processing the \prm{text}. If only one optional argument is given, it is taken as \prm{pagination}. Here are two typical examples:
 
 \begin{ltxexample}
-\DeclareFieldFormat{postnote}{<<\mkpageprefix[pagination][\mknormrange]{#1}>>}
+\DeclareFieldFormat{postnote}{<<\mkpageprefix[pagination][\mkautorange]{#1}>>}
 \DeclareFieldFormat{pages}{<<\mkpageprefix[bookpagination]{#1}>>}
 \end{ltxexample}
 %
@@ -11664,6 +11723,30 @@ The second optional argument \prm{itempostpro} is used to post-process each indi
 \cmditem*{mknormrange*}[postpro][itempostpro]{text}
 
 This command, which is intended for use in field formatting directives, will parse its \prm{text} argument for page ranges and will normalise them. The command is similar to \cmd{mkcomprange} except that the page ranges will not be compressed. The scanner recognises \cmd{bibrangedash} and hyphens as range dashes. It will normalize the dash by replacing any number of consecutive hyphens with \cmd{bibrangedash}. Lists of ranges delimited with \cmd{bibrangessep} are also supported. The scanner will normalise any comma or semicolons surrounded by optional space by replacing them with \cmd{bibrangessep}. If you want to hide a character from the list/range scanner for some reason, wrap the character or the entire string in curly braces. The optional \prm{postpro} argument specifies a macro to be used for post-processing the \prm{text}. See \cmd{mkcomprange} on how to use this argument. The starred version of this command differs from the regular one in the way the \prm{postpro} argument is applied to a list of values. The second optional argument \prm{itempostpro} is used to post-process each individual number item in the formatted list. It can be used to convert numbers from cardinals to ordinals. If only one optional argument is present, it is treated as \prm{postpro}.
+
+\cmditem{mkseqrange}[postpro][itempostpro]{text}
+\cmditem*{mkseqrange*}[postpro][itempostpro]{text}
+
+This command, which is intended for use in field formatting directives, will parse its \prm{text} argument for page ranges and will normalise them similar to \cmd{mknormrange}. The difference is that the command will output only the first page and the localisation string \texttt{sequens} or \texttt{sequentes}, respectively, if applicable (depending on the setting of the \opt{citepagerange} option; see \secref{use:opt:pre:gen}). The scanner recognises \cmd{bibrangedash} and hyphens as range dashes. It will normalize the dash by replacing any number of consecutive hyphens with \cmd{bibrangedash}. Lists of ranges delimited with \cmd{bibrangessep} are also supported. The scanner will normalise any comma or semicolons surrounded by optional space by replacing them with \cmd{bibrangessep}. If you want to hide a character from the list/range scanner for some reason, wrap the character or the entire string in curly braces. The optional \prm{postpro} argument specifies a macro to be used for post-processing the \prm{text}. See \cmd{mkcomprange} on how to use this argument. The starred version of this command differs from the regular one in the way the \prm{postpro} argument is applied to a list of values. The second optional argument \prm{itempostpro} is used to post-process each individual number item in the formatted list. It can be used to convert numbers from cardinals to ordinals. If only one optional argument is present, it is treated as \prm{postpro}. For example, with default \opt{citepagerange} settings:
+
+\begin{ltxexample}
+\mkseqrange[\mkpageprefix]{5, 123-124, 423-439, 522-524}
+\mkseqrange*[\mkpageprefix]{5, 123-124, 423-439, 522-524}
+\end{ltxexample}
+%
+will output:
+
+\begin{ltxexample}
+pp. 5, 123 sq., 423-439, 522 sqq.
+p. 5, pp. 123 sq., pp. 423-439, pp. 522 sqq.
+\end{ltxexample}
+
+\cmditem{mkautorange}[postpro][itempostpro]{text}
+\cmditem*{mkautorange*}[postpro][itempostpro]{text}
+
+This command, which is intended for use in field formatting directives, is a portmanteau command which is equal to \cmd{mkseqrange} or \cmd{mkseqrange*}, respectively, if the \opt{citepagerange} option (see \secref{use:opt:pre:gen}) is set to \opt{2sq}, \opt{3sqq}, or \opt{allsqq}, to \cmd{mkcomprange} or \cmd{mkcomprange*}, respectively, if the \opt{citepagerange} option is set to \opt{compressed}, and to \cmd{mknormrange} or \cmd{mknormrange*} with \opt{normalized} and by default.
+Use this if you want to give the users of your style the choice to toggle \opt{citepagerange}.
+
 
 \cmditem{mkfirstpage}[postpro][itempostpro]{text}
 \cmditem*{mkfirstpage*}[postpro][itempostpro]{text}
@@ -12196,7 +12279,7 @@ Switches from the current language to the main document language. This command i
 
 Locally switches from the current language to the main document language to typeset \prm{text}. This can be used the \prm{wrapper} argument in the localisation string commands above.
 
-\cmditem{texouterlang}{text}
+\cmditem{textouterlang}{text}
 
 Locally switches from the current language to the surrounding language (which was not selected by \sty{biblatex}) to typeset \prm{text}. This can be used the \prm{wrapper} argument in the localisation string commands above.
 
@@ -12784,7 +12867,7 @@ Traditional scholarly expressions used in citations:
 \item[loccit] The term equivalent to the Latin term <loco citato> (<[at] the place [already] cited>).
 \item[confer] The term equivalent to the Latin <confer> (<compare>).
 \item[sequens] The term equivalent to the Latin <sequens> (<[and] the following [page]>), as used to indicate a range of two pages when only the starting page is provided (\eg\ <25\,sq.> or <25\,f.> instead of <25--26>).
-\item[sequentes] The term equivalent to the Latin <sequentes> (<[and] the following [pages]>), as used to indicate an open"=ended range of pages when only the starting page is provided (\eg\ <25\,sqq.> or <25\,ff.>).
+\item[sequentes] The term equivalent to the Latin <sequentes> (<[and] the following [pages]>), as used to indicate, depending on convention, either a range of exactly three pages or an open"=ended range of pages (\textgreater 2) when only the starting page is provided (\eg\ <25\,sqq.> or <25\,ff.>).
 \item[passim] The term equivalent to the Latin <passim> (<throughout>, <here and there>, <scatteredly>).
 \end{keymarglist}
 %
@@ -13298,7 +13381,7 @@ Similar to \cmd{mkbibdatelong} but using the language specific short date format
 
 \csitem{mkbibtimezone}
 
-Modifies a timezone string passed in as the only argument. By default this changes <Z> to the value of \cmd{bibtimezone}.
+Modifies a timezone string passed in as the only argument. By default this changes <Z> to the value of \cmd{bibutctimezone}.
 
 \csitem{bibdateuncertain}
 
@@ -15650,6 +15733,22 @@ This revision history is a list of changes relevant to users of this package. Ch
 \begin{changelog}
 \begin{release}{4.0}{2022-}
 \item Multiscript support\see{use:multiscript}
+\end{release}
+\begin{release}{3.23}{2026-11-29}
+\item Misc fixes
+\end{release}
+\begin{release}{3.22a}{2026-09-24}
+\item Fix for Greek language
+\end{release}
+\begin{release}{3.22}{2026-08-13}
+\item Added \opt{noanchors} option\see{use:bib:bib}
+\end{release}
+\begin{release}{3.21}{2025-07-10}
+\item Added \cmd{mkseqrange} and \cmd{mkseqrange*} to format pages in citations using the bibliography strings \texttt{sequens} and \texttt{sequentes} if applicable\see{aut:aux:msc}
+\item Added option \opt{citepagerange} to customize the format of page ranges\see{use:opt:pre:gen}
+\item Added \cmd{mkautorange} and \cmd{mkautorange*} which forwards to \cmd{mknormrange}, \cmd{mkcomprange} or \cmd{mkseqrange} (or their starred counterpart, respectively) depending on the \opt{citepagerange} value\see{aut:aux:msc}
+\item Use \cmd{mkautorange} in standard styles.
+\item Fix \cmd{DeclareHyphenationExceptions} with \sty{polyglossia} and language variants.
 \end{release}
 \begin{release}{3.20}{2024-03-22}
 \item Added new \opt{uniquename} options \see{use:opt:pre:int}
