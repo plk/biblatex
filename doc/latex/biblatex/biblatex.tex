@@ -171,6 +171,71 @@
   \DeclareRobustCommand{\fnurl}{\hyper@normalise\fnurl@}
 \makeatother
 
+% hyperlinked field and entry type names (#1163)
+%
+% The labels of \fielditem, \listitem and \typeitem become link targets,
+% \bibfield and \bibtype link to them. Known targets are read from the
+% aux file, hence names without a target are printed as plain text.
+\makeatletter
+\newtoggle{btd@link}
+\toggletrue{btd@link}
+\let\btd@current\@empty
+
+\newcommand*{\btd@target}[2]{%
+  \xdef\btd@current{#1:\detokenize{#2}}%
+  \ifcsdef{btd@seen@\btd@current}
+    {\global\let\btd@current\@empty}% may link to the first description
+    {\global\cslet{btd@seen@\btd@current}\@empty
+     \Hy@raisedlink{\hypertarget{\btd@current}{}}%
+     \immediate\write\@auxout{%
+       \string\btd@newtarget{#1}{\detokenize{#2}}}}}
+\newcommand*{\btd@newtarget}[2]{%
+  \global\cslet{btd@dest@#1:\detokenize{#2}}\@empty}
+% keep the aux file readable for versions without \btd@newtarget
+\AtBeginDocument{%
+  \immediate\write\@auxout{%
+    \string\providecommand\string\btd@newtarget[2]{}}}
+
+\newrobustcmd*{\btd@link}[3]{%
+  \edef\btd@tempa{#1:\detokenize{#2}}%
+  \ifboolexpr{
+    togl {btd@link}
+    and test {\ifcsdef{btd@dest@\btd@tempa}}
+    and not test {\ifdefequal{\btd@tempa}{\btd@current}}
+  }
+    {\sloppy\hyperlink{\btd@tempa}{#3}}% \sloppy in #3 is local to the link
+    {#3}}
+
+\newcommand*{\btd@targetlist}[1]{%
+  \let\btd@makelabel\makelabel
+  \def\makelabel##1{%
+    \btd@makelabel{\ifstrequal{##1}{\@itemlabel}{}{\btd@target{#1}{##1}}##1}}}
+\appto\fieldlist{\btd@targetlist{field}}
+\appto\typelist{\btd@targetlist{type}}
+\appto\endfieldlist{\global\let\btd@current\@empty}
+\appto\endtypelist{\global\let\btd@current\@empty}
+
+\let\btd@bibfield\bibfield
+\let\btd@bibtype\bibtype
+\renewrobustcmd*{\bibfield}[1]{\btd@link{field}{#1}{\btd@bibfield{#1}}}
+\renewrobustcmd*{\bibtype}[1]{\btd@link{type}{#1}{\btd@bibtype{#1}}}
+% for names which only look like fields, e.g. datatypes and XML attributes
+\newrobustcmd*{\bibfieldnolink}[1]{\btd@bibfield{#1}}
+
+% alternatives such as 'year/date' in \reqitem and \optitem
+\newcommand*{\btd@fieldalt}[1]{\btd@fieldalt@i#1/\@nil}
+\def\btd@fieldalt@i#1/#2\@nil{%
+  \bibfield{#1}%
+  \ifblank{#2}{}{\mbox{\verbatimfont/}\btd@fieldalt@i#2\@nil}}
+\patchcmd{\btd@fieldloop}{\bibfield}{\btd@fieldalt}{}{}
+
+% no links in the table of contents and in headings
+\AtBeginToc{\togglefalse{btd@link}}
+\AtBeginLot{\togglefalse{btd@link}}
+\newcommand*{\btd@nolink}[1]{\togglefalse{btd@link}}
+\AddtoDoHook{heading/begingroup}{\btd@nolink}
+\makeatother
+
 \hyphenation{%
   star-red
   bib-lio-gra-phy
@@ -817,9 +882,9 @@ The supported list of name parts is defined as a constant list in the default da
 
 \item[Integer fields] hold integers which may be converted to ordinals or strings as they are printed. A typical example is the \bibfield{extradate} or \bibfield{volume} field. Such fields are sorted as integers. \biber makes a (quite serious) effort to map non-arabic representations (roman numerals for example) to integers for sorting purposes. See the \opt{noroman} option which can be used to suppress roman numeral parsing. This can help in cases where there is an ambiguity between parsing as roman numerals or alphanumeric (e.g. <C>), see \secref{use:opt:pre:int}.
 
-\item[Datepart fields] hold unformatted integers which may be converted to ordinals or strings as they are printed. A typical example is the \bibfield{month} field. For every field of datatype \bibfield{date} in the datamodel, datepart fields are automatically created with the following names: \bibfield{$<$datetype$>$year}, \bibfield{$<$datetype$>$endyear}, \bibfield{$<$datetype$>$month}, \bibfield{$<$datetype$>$endmonth}, \bibfield{$<$datetype$>$day}, \bibfield{$<$datetype$>$endday}, \bibfield{$<$datetype$>$hour}, \bibfield{$<$datetype$>$endhour}, \bibfield{$<$datetype$>$minute}, \bibfield{$<$datetype$>$endminute}, \bibfield{$<$datetype$>$second}, \bibfield{$<$datetype$>$endsecond}, \bibfield{$<$datetype$>$timezone}, \bibfield{$<$datetype$>$endtimezone}. $<$datetype$>$ is the string preceding <date> for any datamodel field of \kvopt{datatype}{date}. For example, in the default datamodel, <event>, <orig>, <url> and the empty string <> for the date field \bibfield{date}.
+\item[Datepart fields] hold unformatted integers which may be converted to ordinals or strings as they are printed. A typical example is the \bibfield{month} field. For every field of datatype \bibfieldnolink{date} in the datamodel, datepart fields are automatically created with the following names: \bibfield{$<$datetype$>$year}, \bibfield{$<$datetype$>$endyear}, \bibfield{$<$datetype$>$month}, \bibfield{$<$datetype$>$endmonth}, \bibfield{$<$datetype$>$day}, \bibfield{$<$datetype$>$endday}, \bibfield{$<$datetype$>$hour}, \bibfield{$<$datetype$>$endhour}, \bibfield{$<$datetype$>$minute}, \bibfield{$<$datetype$>$endminute}, \bibfield{$<$datetype$>$second}, \bibfield{$<$datetype$>$endsecond}, \bibfield{$<$datetype$>$timezone}, \bibfield{$<$datetype$>$endtimezone}. $<$datetype$>$ is the string preceding <date> for any datamodel field of \kvopt{datatype}{date}. For example, in the default datamodel, <event>, <orig>, <url> and the empty string <> for the date field \bibfield{date}.
 
-\item[Date fields] hold a date specification in \texttt{yyyy-mm-ddThh:nn[+|-][hh[:nn]|Z]} format or a date range in \texttt{yyyy-mm-ddThh:nn[+|-][hh[:nn]|Z]/yyyy-mm-ddThh:nn[+|-][hh[:nn]|Z]} format and other formats permitted by \acr{ISO8601-2} Clause 4, level 1, see \secref{bib:use:dat}. Date fields are special in that the date is parsed and split up into its datepart type components. The \bibfield{datepart} components (see above) are automatically defined and recognised when a field of datatype \bibfield{date} is defined in the datamodel. A typical example is the \bibfield{date} field.
+\item[Date fields] hold a date specification in \texttt{yyyy-mm-ddThh:nn[+|-][hh[:nn]|Z]} format or a date range in \texttt{yyyy-mm-ddThh:nn[+|-][hh[:nn]|Z]/yyyy-mm-ddThh:nn[+|-][hh[:nn]|Z]} format and other formats permitted by \acr{ISO8601-2} Clause 4, level 1, see \secref{bib:use:dat}. Date fields are special in that the date is parsed and split up into its datepart type components. The \bibfield{datepart} components (see above) are automatically defined and recognised when a field of datatype \bibfieldnolink{date} is defined in the datamodel. A typical example is the \bibfield{date} field.
 
 \item[Verbatim fields] are processed in verbatim mode and may contain special characters. Typical examples of verbatim fields are \bibfield{file} and \bibfield{doi}.
 
@@ -14838,14 +14903,14 @@ Name specifications in \biblatexml\ are somewhat more complex in order to genera
     </bltx:names>
 \end{lstlisting}
 %
-A name list field is contained in the \bibfield{names} element with the mandatory \bibfield{type} attribute giving the name of the name list. Things to note:
+A name list field is contained in the \bibfield{names} element with the mandatory \bibfieldnolink{type} attribute giving the name of the name list. Things to note:
 
 \begin{itemize}
   \item The optional \bibfield{morenames} attribute performs the same task as the \bibtex\ datasource format <and others> string at the end of a name.
   \item Note that optional \opt{useprefix} option can be specified at the level of a name list or an individual name in the name list. This is impossible with \bibtex\ datasources.
   \item Individual names may have an optional \bibfield{gender} attribute which must be one of those defined in the datamodel <gender> constant list. This is currently not used by standard styles but is available in \biblatex name formats if necessary.
   \item A name list is composed of one or more \bibfield{name} elements.
-  \item Each name is composed of name parts of a \bibfield{type} defined by the data model <nameparts> constant.
+  \item Each name is composed of name parts of a \bibfieldnolink{type} defined by the data model <nameparts> constant.
   \item Each name part may have an option \bibfield{initial} attribute which makes explicit the initial of the name part. If this is not present, \biber\ attempts to automatically determine the initial from the name part.
   \item Name parts may have name parts so that compound names can be handled.
 \end{itemize}
@@ -14896,7 +14961,7 @@ Datasource date fields (see \secref{bib:fld:typ}) can be represented in two ways
     </bltx:date>
 \end{lstlisting}
 %
-The \bibfield{type} attribute on a date element corresponds to a particular type of date defined in the data model.
+The \bibfieldnolink{type} attribute on a date element corresponds to a particular type of date defined in the data model.
 
 \subsubsection{Related Entries}
 
@@ -14921,7 +14986,7 @@ This corresponds to the \bibtex\ format:
 }
 \end{lstlisting}
 %
-As per \secref{aut:ctm:rel}, the \bibfield{string} and \bibfield{options} attributes are optional.
+As per \secref{aut:ctm:rel}, the \bibfield{string} and \bibfieldnolink{options} attributes are optional.
 
 \section{Option Scope}
 \label{apx:opt}
